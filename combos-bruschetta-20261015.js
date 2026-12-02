@@ -50,7 +50,7 @@
       if(/^combo-.+-5off$/.test(product.id)){card?.remove();return;}
       if(card)grid.append(card);
     });
-    if(!activePage)syncMotherSlide(products);
+    if(!activePage && originalHero)syncMotherSlide(products);
   };
   const section = document.createElement('section');
   section.id = 'combos'; section.setAttribute('aria-labelledby','combos-title');
@@ -73,7 +73,7 @@
   promo.setAttribute('aria-label','Promociones de combos');
   promo.setAttribute('aria-roledescription','carrusel');
   const hero=document.querySelector('#inicio');
-  const originalHero=hero.querySelector('.hero-banner').outerHTML;
+  const originalHero=hero.querySelector('.hero-banner')?.outerHTML;
   if(activePage){
     hero.remove();
     if(activePage==='coleccion.html'){
@@ -368,7 +368,7 @@
   document.addEventListener('cn:cart-updated',renderBundleActions);
   document.addEventListener('cn:cart-updated',render);
   document.addEventListener('cn:cart-updated',refreshPromos);
-  if(!activePage)renderPromos();
+  if(!activePage && originalHero)renderPromos();
   renderBundleActions();
   render();
   refreshPromos();

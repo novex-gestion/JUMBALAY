@@ -313,7 +313,21 @@
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://tucasaesnatural.com/#sitio","url":"https://tucasaesnatural.com/","name":"Casa Natural","inLanguage":"es-AR","publisher":{"@id":"https://tucasaesnatural.com/#tienda"}},{"@type":"WebPage","@id":"https://tucasaesnatural.com/#pagina","url":"https://tucasaesnatural.com/","name":"Casa Natural · Conservas, aceitunas y mermeladas gourmet en Pilar","description":"Aceitunas, tomates secos, berenjenas y mermeladas gourmet artesanales. Precios imbatibles, pago seguro con Mercado Pago y envío local gratis desde $40.000 en Pilar. Comprá online o consultá por WhatsApp.","inLanguage":"es-AR","isPartOf":{"@id":"https://tucasaesnatural.com/#sitio"}}]}</script>
 <link rel="stylesheet" href="/footer.css?v=20261029-2"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-</head>
+<style>.fiestas { padding:0; background:#303b24; color:#fff6e5; font-family:Montserrat,Arial,sans-serif; position: relative; max-width: 1774px; margin: auto; }
+.fiestas img { display: block; width: 100%; height: auto; }
+.fiestas-copy { position: absolute; inset: 0 auto 0 4%; width: 29%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.fiestas h1 { margin: 0 0 .52em; font-size: clamp(1.7rem, 4.05vw, 4.55rem); line-height: 1.05; letter-spacing: -.045em; font-weight: 800; text-wrap: balance; }
+.fiestas-shipping { margin: 0 0 1.25em; font-size: clamp(1rem, 1.6vw, 1.75rem); font-weight: 650; line-height: 1.25; }
+.fiestas a { color: #303b24; background: #fff1d3; text-decoration: none; font-size: clamp(.875rem, 1.2vw, 1.2rem); font-weight: 800; padding: .85em 1.35em; border-radius: 99px; }
+.fiestas a:focus-visible { outline: 2px solid #fff1d3; outline-offset: 4px; }
+@media (max-width: 650px) {
+  .fiestas { display: flex; flex-direction: column-reverse; }
+  .fiestas-copy { position: static; width: auto; padding: 1.6rem 1.25rem 1.4rem; align-items: center; text-align: center; }
+  .fiestas h1 { max-width: 14ch; font-size: clamp(1.8rem, 6vw, 2.5rem); }
+}
+
+.fiestas h1,.fiestas .fiestas-shipping{color:#fff6e5}.fiestas .fiestas-shipping{max-width:none}
+</style></head>
 <body>
   <style>.announcement-content[data-announcement-rotation]{position:relative;justify-content:center;text-align:center;padding:7px 42px}.announcement-message a{color:inherit;text-decoration:underline}.announcement-next{position:absolute;right:6px;min-width:32px;min-height:32px;background:none;color:inherit;border:0;font-size:18px;cursor:pointer}</style>
   <div class="announcement-bar"><div class="announcement-content" data-announcement-rotation>
@@ -325,7 +339,14 @@
   <script src="announcement-rotation.js?v=20261129-continuo"></script>
   <header class="site-header"><div class="wrap nav"><a class="brand" href="#inicio">Casa Natural</a><div class="nav-links"><nav class="nav-main" aria-label="Navegación principal"><details class="nav-shop"><summary><span class="nav-shop-label">Comprar</span><span class="nav-shop-chevron" aria-hidden="true"></span></summary><div class="nav-shop-menu"><a href="combos.html">Combos</a><a href="coleccion.html">Colección</a><a href="promos.html">Promos</a></div></details><a href="#como-comprar">Cómo comprar</a><a href="https://panel.tucasaesnatural.com/mi-cuenta.php" data-customer-account>Mi cuenta</a></nav><nav class="social-links" aria-label="Redes sociales"><a class="social-link" href="https://www.instagram.com/tucasaesnatural/" target="_blank" rel="noopener noreferrer" aria-label="Casa Natural en Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg></a><a class="social-link" href="https://www.facebook.com/profile.php?id=61594287721318" target="_blank" rel="noopener noreferrer" aria-label="Casa Natural en Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-8h2.7l.4-3.2h-3.1V7.7c0-.9.3-1.5 1.6-1.5h1.7V3.3a22 22 0 0 0-2.5-.1c-2.5 0-4.2 1.5-4.2 4.3v2.3H8.3V13h2.8v8"/></svg></a></nav><button class="header-cart" type="button" data-open-cart aria-label="Abrir carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11h11.5l2-8H6M9 20h.01M18 20h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>Carrito</button></div></div></header>
   <main>
-    <section class="hero" id="inicio"><div class="wrap"><div class="hero-banner"><div class="hero-photo"><img src="assets/optimized/hero-tostada-final-1280.webp" srcset="assets/optimized/hero-tostada-final-640.webp 640w, assets/optimized/hero-tostada-final-1280.webp 1280w" sizes="100vw" alt="Frascos Jumbalay y selección gastronómica Casa Natural"></div><div class="hero-copy"><h1>Conservas Jumbalay para tu mesa</h1><p class="lead">Envíos a todo el país. Pagá con Mercado Pago.<br>Envío gratis en Pilar desde $40.000.</p><a class="button hero-cta" href="coleccion.html">Ver productos y precios</a></div></div></div></section>
+    <section class="fiestas" id="inicio"><div class="wrap" hidden></div>
+  <img src="assets/optimized/navidad-frascos-2026.webp" width="1774" height="887" alt="Conservas Jumbalay en una mesa navideña con lino, ramas de pino y una cinta bordó">
+  <div class="fiestas-copy">
+    <h1>Combos para regalar estas fiestas</h1>
+    <p class="fiestas-shipping">Envíos a todo el país</p>
+    <a href="https://tucasaesnatural.com/combos.html">Ver los combos</a>
+  </div>
+</section>
     <nav class="catalog-shortcuts" aria-label="Explorar la tienda"><a href="combos.html">Combos</a><a class="catalog-shortcut-featured" href="coleccion.html">Colección</a><a href="promos.html">Promos</a></nav>
     <section id="productos"><div class="wrap"><div class="intro product-intro"><p class="eyebrow">Casa Natural</p><h2>Nuestra colección para vos</h2></div><div class="products" id="product-grid"></div></div></section>
     <section id="opiniones-jumbalay" aria-labelledby="opiniones-jumbalay-title">
@@ -1170,7 +1191,7 @@
     route();
   })();
   </script>
-<script src="combos-bruschetta-20261015.js?v=20261127-cart-aligned"></script>
+<script src="combos-bruschetta-20261015.js?v=20261202-navidad"></script>
 <script src="https://panel.tucasaesnatural.com/customer-account.js?v=20261127-login-button-1"></script><style>
 .checkout-phone-error { display: none; }
 @media (max-width: 760px) {
