@@ -109,7 +109,8 @@ select option {
     inset-block-start: -.30em;
     inline-size: .68em;
     block-size: .43em;
-    transform: rotate(-13deg);
+    transform: rotate(-13deg) scale(1.22);
+    transform-origin: left bottom;
   }
   .site-header .wrap.nav > a.brand::before {
     background: #c62b31;
