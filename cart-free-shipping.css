@@ -31,3 +31,17 @@
   position:sticky; bottom:0; z-index:2; margin-top:auto;
   box-shadow:0 10px 0 10px #fbf8f1;
 }
+
+#cart-panel > .payment-note { display:none; }
+#cart-panel .cart-list { margin:0 0 8px; }
+#cart-panel .cart-total { margin-top:6px; }
+@media (max-width:650px) {
+  #cart-panel {
+    right:0; bottom:0; width:100%; max-height:100dvh;
+    padding:14px 16px max(10px,env(safe-area-inset-bottom));
+  }
+  #cart-panel .cart-head { padding-bottom:8px; }
+  #cart-panel .cart-head .eyebrow { margin-bottom:3px; }
+  #cart-panel .cart-free-shipping { margin:8px 0; }
+  #cart-panel .cart-free-shipping p { margin-top:4px; }
+}
