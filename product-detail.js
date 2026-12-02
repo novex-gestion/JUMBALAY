@@ -42,6 +42,7 @@
   const cartDialog = document.createElement('dialog');
   cartDialog.id='detail-cart';cartDialog.setAttribute('aria-labelledby','detail-cart-title');
   cartDialog.innerHTML='<div class="detail-cart-heading"><h2 id="detail-cart-title">Tu carrito</h2><button type="button" id="detail-cart-close" aria-label="Cerrar carrito">×</button></div><div id="detail-cart-lines"></div><p id="detail-cart-subtotal"></p><section id="detail-combos" hidden aria-labelledby="detail-combos-title"><h3 id="detail-combos-title">Sumá un combo</h3><div class="detail-combo-track" tabindex="0" role="region" aria-label="Combos para agregar"></div><p class="detail-combo-status" role="status"></p></section><a class="button" id="detail-cart-checkout" href="../../index.html?checkout=1">CONTINUAR AL PAGO</a><button type="button" id="detail-cart-continue">Seguir comprando</button>';
+  cartDialog.append(cartDialog.querySelector('#detail-cart-checkout'));
   document.body.append(cartDialog);
   const floatingCart=document.createElement('button');floatingCart.type='button';floatingCart.id='detail-cart-toggle';floatingCart.setAttribute('aria-controls',cartDialog.id);floatingCart.setAttribute('aria-haspopup','dialog');
   document.body.append(floatingCart);
@@ -186,7 +187,7 @@
   }
   $('#minus').onclick=()=>{quantity--;update();};$('#plus').onclick=()=>{quantity++;update();};$('#retry').onclick=load;
   $('#add').onclick=()=>{
-    try { if(!product || quantity>remaining()) {update();return;} const items=readCart();const existing=items.find(x=>x.id===product.id);if(existing)existing.quantity+=quantity;else items.push({id:product.id,quantity});sessionStorage.setItem(key,JSON.stringify({at:Date.now(),items}));$('#feedback').textContent=product.promoUnits?`Agregaste ${quantity} promo(s): ${quantity*product.promoUnits} ${product.promoNoun||'frascos'} al carrito.`:`Agregaste ${quantity} unidad(es) al carrito.`;$('#next').hidden=false;window.CNAnalytics?.addToCart(product,quantity,unitPrice);track('AddToCart',product,quantity);update(); }
+    try { if(!product || quantity>remaining()) {update();return;} const items=readCart();const existing=items.find(x=>x.id===product.id);if(existing)existing.quantity+=quantity;else items.push({id:product.id,quantity});sessionStorage.setItem(key,JSON.stringify({at:Date.now(),items}));$('#feedback').textContent=product.promoUnits?`Agregaste ${quantity} promo(s): ${quantity*product.promoUnits} ${product.promoNoun||'frascos'} al carrito.`:`Agregaste ${quantity} unidad(es) al carrito.`;$('#next').hidden=false;window.CNAnalytics?.addToCart(product,quantity,unitPrice);track('AddToCart',product,quantity);update();openCart(); }
     catch(_){$('#feedback').textContent='No pudimos guardar el carrito en este navegador. Volvé a la colección para comprar.';}
   };
   document.querySelectorAll('a[href*="checkout=1"]').forEach(link=>link.addEventListener('click',()=>{

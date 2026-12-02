@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="navigation-menu.css?v=20261104-mobile44">
   <link rel="stylesheet" href="mobile-header.css?v=20261202-gorro-3">
   <link rel="stylesheet" href="typography.css?v=20261009-1">
-  <link rel="stylesheet" href="cart-free-shipping.css?v=20261128">
+  <link rel="stylesheet" href="cart-free-shipping.css?v=20261202-carrito">
   <!-- Google Analytics 4 -->
 
   <link rel="preload" as="script" href="pepinitos-promo.js?v=20261127-cart-rich">
@@ -387,6 +387,8 @@
       renderCart();
       const feedback = control.closest('.card').querySelector('.product-added');
       feedback.hidden = false;
+      document.querySelector('[data-open-cart]').click();
+      document.querySelector('#cart-panel [data-close-cart]').focus({preventScroll:true});
       feedback.querySelector('[role="status"]').textContent = product.promoUnits ? `${quantity} promo(s) agregada(s): ${quantity*product.promoUnits} ${product.promoNoun||'frascos'}.` : quantity + (quantity === 1 ? ' unidad agregada al carrito.' : ' unidades agregadas al carrito.');
       if (window.CNAnalytics) { CNAnalytics.viewItem(product, analyticsUnitPrice); CNAnalytics.addToCart(product, quantity, analyticsUnitPrice); }
       track('AddToCart', {content_ids:[product.id],content_name:product.name,content_type:'product',value:product.price*quantity,currency:'ARS'});
@@ -842,7 +844,7 @@
     delivery.style.cssText='margin:0;padding:0;border:0;background:transparent';
     page.querySelector('#checkout-payment').append(payment,manual,note);
     const link = document.createElement('a');link.id='cart-checkout-link';link.className='button';link.href='/index.html?checkout=1&desde=combos';link.textContent='Finalizar compra';panel.appendChild(link);
-    const noteCart=document.createElement('p');noteCart.className='payment-note';noteCart.textContent='La entrega y el pago se eligen en el próximo paso.';panel.appendChild(noteCart);
+    const noteCart=document.createElement('p');noteCart.className='payment-note';noteCart.textContent='La entrega y el pago se eligen en el próximo paso.';panel.insertBefore(noteCart, link);
     const mobileCheckout = window.matchMedia('(max-width:900px)');
     const review = page.querySelector('.checkout-review');
     const arrangeCheckout = () => {
@@ -916,6 +918,6 @@
     route();
   })();
   </script>
-<script src="combos-bruschetta-20261015.js?v=20261127-cart-aligned"></script>
+<script src="combos-bruschetta-20261015.js?v=20261202-carrito"></script>
 <script src="https://panel.tucasaesnatural.com/customer-account.js?v=20261127-login-button-1"></script></body>
 </html>

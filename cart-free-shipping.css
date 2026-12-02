@@ -19,3 +19,15 @@
 .cart-free-shipping progress::-webkit-progress-value { background: #465537; }
 .cart-free-shipping progress::-moz-progress-bar { background: #465537; }
 .cart-free-shipping p { margin: 8px 0 0; }
+
+#cart-panel.open {
+  display:flex; flex-direction:column;
+}
+#cart-panel > * { flex-shrink:0; }
+#cart-panel .cart-free-shipping {
+  margin:10px 0; padding:0;
+}
+#cart-panel #cart-checkout-link {
+  position:sticky; bottom:0; z-index:2; margin-top:auto;
+  box-shadow:0 10px 0 10px #fbf8f1;
+}

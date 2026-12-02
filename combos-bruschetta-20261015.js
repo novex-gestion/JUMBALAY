@@ -220,7 +220,7 @@
         const actions=document.createElement('div');actions.className='combo-actions';
         add.before(actions);actions.append(buy,add);
         add.classList.add('light');
-        if(!add.disabled)add.textContent='AGREGAR AL CARRITO Y SEGUIR COMPRANDO';
+        if(!add.disabled)add.textContent='AGREGAR AL CARRITO';
       }
     });
     if(comboPage&&!initialAnchorHandled&&catalogReady){const target=[...section.querySelectorAll('[id]')].find(el=>'#'+el.id===location.hash)||section;requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));initialAnchorHandled=true;}
@@ -361,7 +361,10 @@
     if(button.hasAttribute('data-buy-combo')){location.href=location.pathname+'?checkout=1';return;}
     if(inCart){
       if(!button.isConnected)(comboTrack.querySelector(`[data-add-combo="${def.id}"]`)||cartPanel.querySelector('#cart-checkout-link')).focus();
-    }else cartPanel.classList.remove('open');
+    }else {
+      document.querySelector('[data-open-cart]').click();
+      cartPanel.querySelector('[data-close-cart]').focus({preventScroll:true});
+    }
   }
   section.addEventListener('click',addBundle);
   cartSuggestions.addEventListener('click',addBundle);
