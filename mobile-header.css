@@ -106,7 +106,7 @@ select option {
     position: absolute;
     pointer-events: none;
     inset-inline-start: 42%;
-    inset-block-start: -.30em;
+    inset-block-start: -.17em;
     inline-size: .68em;
     block-size: .43em;
     transform: rotate(-13deg) scale(1.22);
