@@ -56,7 +56,7 @@
   section.id = 'combos'; section.setAttribute('aria-labelledby','combos-title');
   const comboHeading=comboPage?'h1':'h2';
   section.innerHTML = `<div class="wrap"><${comboHeading} id="combos-title">Combos</${comboHeading}><p id="combo-status" role="status" aria-live="polite"></p><div class="combo-grid"></div></div>`;
-  document.querySelector('#productos').before(section);
+  (activePage ? document.querySelector('#productos') : promoSection).before(section);
   const commerceLink=document.createElement('a');
   commerceLink.href='comercios/';commerceLink.textContent='Soy un comercio';
   document.querySelector('.nav-main').append(commerceLink);
