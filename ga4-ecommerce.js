@@ -97,3 +97,37 @@ window.CNAnalytics = (() => {
     return originalFetch.call(this,input,next);
   };
 })();
+
+// Observe the actual checkout, including direct links and restored carts.
+(() => {
+  const key = 'cn-meta-checkout-v1';
+  let active = false, last = '';
+  function observe() {
+    try {
+      const page = document.getElementById('checkout-page');
+      if (!page || page.hidden) { active = false; return; }
+      if (active || !window.CasaPrivacy?.allowed('marketing') || typeof window.fbq !== 'function' ||
+          new URLSearchParams(location.search).get('meta_debug') === '1') return;
+      const lines = [...cart.entries()].filter(([,q]) => q > 0);
+      if (!lines.length || lines.some(([i]) => !CONFIG.products[i]?.id)) return;
+      const contents = lines.map(([i,q]) => ({id:String(CONFIG.products[i].id), quantity:q}));
+      const value = Number(cnCoupon.subtotal(lines));
+      if (!Number.isFinite(value) || value <= 0) return;
+      const signature = JSON.stringify([contents,value]);
+      let prior = last;
+      try { prior = sessionStorage.getItem(key) || last; } catch {}
+      const now = Date.now();
+      active = true;
+      if (prior && prior.slice(14) === signature && now - Number(prior.slice(0,13)) < 1800000) return;
+      window.fbq('trackSingle', CONFIG.metaPixelId, 'InitiateCheckout', {
+        contents, content_ids:contents.map(p=>p.id), content_type:'product',
+        num_items:contents.reduce((n,p)=>n+p.quantity,0), currency:'ARS', value
+      }, {eventID:'cn-checkout-'+now+'-'+Math.random().toString(36).slice(2)});
+      last = now+'|'+signature;
+      try { sessionStorage.setItem(key,last); } catch {}
+    } catch (_) { /* Measurement must never interrupt checkout. */ }
+  }
+  for (const event of ['cn:cart-updated','casa:privacy-change','DOMContentLoaded'])
+    document.addEventListener(event, () => queueMicrotask(observe));
+  window.addEventListener('pageshow',observe);
+})();
