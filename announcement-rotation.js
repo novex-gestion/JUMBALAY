@@ -2,6 +2,30 @@
   const bar = document.querySelector('[data-announcement-rotation]');
   if (!bar) return;
 
+  const now = Date.now();
+  if (now >= Date.parse('2026-12-16T00:00:00-03:00') && now < Date.parse('2027-01-07T00:00:00-03:00')) {
+    const promo = document.createElement('div');
+    promo.className = 'announcement-message';
+    promo.textContent = 'Hasta 3 cuotas sin interés · Mercado Pago · Excepto Amex · Hasta el 6/1';
+    bar.querySelector('.announcement-message')?.before(promo);
+    document.addEventListener('DOMContentLoaded', () => {
+      const headline = document.querySelector('.fiestas-copy h1');
+      if (headline) {
+        const badge = document.createElement('div');
+        badge.className = 'fiestas-cuotas';
+        badge.innerHTML = '<strong>Hasta 3 cuotas sin interés</strong><small>Mercado Pago · Hasta el 6/1<br>Tarjetas de crédito excepto Amex</small>';
+        headline.after(badge);
+      }
+      const payment = document.querySelector('#checkout-payment #send-cart');
+      if (payment) {
+        const terms = document.createElement('p');
+        terms.textContent = 'Hasta 3 cuotas sin interés con Mercado Pago hasta el 6/1 inclusive. Tarjetas de crédito excepto American Express. Con Naranja, Plan Z en 3 cuotas.';
+        terms.style.cssText = 'font-size:14px;line-height:1.45;grid-column:1/-1;margin:8px 0';
+        payment.before(terms);
+      }
+    }, {once:true});
+  }
+
   const messages = [...bar.querySelectorAll('.announcement-message')];
   const control = bar.querySelector('.announcement-next');
   if (!control || messages.length < 2) return;
