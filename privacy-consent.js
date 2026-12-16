@@ -6,7 +6,7 @@ const endpoint='https://panel.tucasaesnatural.com/api/privacy-consent.php', sign
 let state={chosen:false,analytics:false,marketing:false}, ready=false, pending=false, box, status, opener;
 let googleLoaded=false, gaConfigured=false, adsConfigured=false, metaLoaded=false;
 let resolveReady;const readyPromise=new Promise(r=>resolveReady=r);
-const allowed=category=>ready&&measure&&(category!=='marketing'||script?.dataset.marketing!=='0')&&state[category]===true;
+const allowed=category=>ready&&state.chosen&&measure&&(category!=='marketing'||script?.dataset.marketing!=='0')&&state[category]===true;
 window.dataLayer=window.dataLayer||[];
 const rawGtag=function(){window.dataLayer.push(arguments);};
 rawGtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
@@ -33,6 +33,9 @@ function update(next){
  window['ga-disable-'+ga]=!allowed('analytics');
  rawGtag('consent','update',{analytics_storage:allowed('analytics')?'granted':'denied',ad_storage:allowed('marketing')?'granted':'denied',ad_user_data:allowed('marketing')?'granted':'denied',ad_personalization:allowed('marketing')?'granted':'denied'});
  clearCookies();
+ if(allowed('marketing')&&!metaLoaded&&new URLSearchParams(location.search).get('meta_debug')!=='1'){
+  metaLoaded=true;fb('consent','grant');fb('init',pixel);fb('trackSingle',pixel,'PageView');load('https://connect.facebook.net/en_US/fbevents.js');
+ }else if(metaLoaded){if(allowed('marketing'))fb('consent','grant');else{fb.queue=[];if(fb.callMethod)fb.callMethod('consent','revoke');}}
  if(measure&&state.analytics){
   if(!googleLoaded){googleLoaded=true;rawGtag('js',new Date());load('https://www.googletagmanager.com/gtag/js?id='+(state.analytics?ga:ads));}
   // No query strings: account, checkout and private order links must never leak tokens.
@@ -40,33 +43,41 @@ function update(next){
   if(state.analytics&&!gaConfigured){gaConfigured=true;rawGtag('config',ga,clean);}
   if(ads&&state.marketing&&!adsConfigured){adsConfigured=true;rawGtag('config',ads,clean);}
  }
- if(allowed('marketing')&&!metaLoaded&&new URLSearchParams(location.search).get('meta_debug')!=='1'){
-  metaLoaded=true;fb('consent','grant');fb('init',pixel);fb('trackSingle',pixel,'PageView');load('https://connect.facebook.net/en_US/fbevents.js');
- }else if(metaLoaded){if(state.marketing)fb('consent','grant');else{fb.queue=[];if(fb.callMethod)fb.callMethod('consent','revoke');}}
  if(box){box.querySelector('[name="analytics"]').checked=state.analytics;box.querySelector('[name="marketing"]').checked=state.marketing;}
  document.dispatchEvent(new CustomEvent('casa:privacy-change',{detail:{analytics:state.analytics,marketing:state.marketing}}));
 }
 async function request(method,body){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
- try{const r=await fetch(endpoint,{method,credentials:'include',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:controller.signal});if(!r.ok)throw Error('save');const j=await r.json();if(typeof j.chosen!=='boolean'||typeof j.analytics!=='boolean'||typeof j.marketing!=='boolean')throw Error('data');return j;}finally{clearTimeout(timer);}
+ try{const r=await fetch(endpoint,{method,priority:'high',credentials:'include',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:controller.signal});if(!r.ok)throw Error('save');const j=await r.json();if(typeof j.chosen!=='boolean'||typeof j.analytics!=='boolean'||typeof j.marketing!=='boolean')throw Error('data');return j;}finally{clearTimeout(timer);}
 }
-async function sync(){try{update(await request('GET'));}catch{update({});}finally{resolveReady();if(box&&!state.chosen)box.hidden=false;}}
+// Ignore stale reads if a newer choice was made in this or another tab.
+let revision=0;
+async function sync(){
+ const id=++revision;
+ try{const next=await request('GET');if(id===revision)update(next);}
+ catch{if(id===revision)update({});}
+ finally{resolveReady();if(id===revision&&box)box.hidden=state.chosen;}
+}
 async function choose(analytics,marketing){
- if(pending)return;pending=true;box.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Guardando tu elección…';
+ if(pending)return;++revision;pending=true;box.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Guardando tu elección…';
  // A withdrawal takes effect in this tab immediately, even if the server is unavailable.
- const old={...state};if(!analytics||!marketing)update({...state,analytics:state.analytics&&analytics,marketing:state.marketing&&marketing});
- try{const next=await request('POST',{analytics,marketing});update(next);box.hidden=true;status.textContent='';try{localStorage.setItem(signal,String(Date.now()));}catch{}opener.focus({preventScroll:true});}
+ if(!analytics||!marketing)update({...state,analytics:state.analytics&&analytics,marketing:state.marketing&&marketing});
+ try{const next=await request('POST',{analytics,marketing});if(!next.chosen||next.analytics!==analytics||next.marketing!==marketing)throw Error('preferences');++revision;update(next);box.hidden=true;status.textContent='';try{localStorage.setItem(signal,String(Date.now()));}catch{}opener.focus({preventScroll:true});}
  catch{status.textContent='No pudimos guardar la elección. La medición quedó desactivada en esta página. Reintentá para actualizar también el servidor.';update({});box.hidden=false;}
  finally{pending=false;box.querySelectorAll('button').forEach(b=>b.disabled=false);}
 }
 function build(){
- const css=document.createElement('link');css.rel='stylesheet';css.href='https://tucasaesnatural.com/privacy-consent.css?v=20261031-2';if(script?.dataset.styled!=='1')document.head.append(css);
- box=document.createElement('section');box.id='casa-privacy';box.setAttribute('aria-labelledby','np-title');box.hidden=true;
- box.innerHTML='<h2 id="np-title">Tu privacidad, a tu manera</h2><p>Usamos funciones necesarias para el carrito, tu cuenta y la compra. Con tu permiso, usamos cookies para entender cómo se usa la web y medir nuestra publicidad.</p><p>Podés comprar aunque rechaces las opcionales. <a href="https://tucasaesnatural.com/cookies.html">Ver información de cookies</a>.</p><div id="np-settings" hidden><label><input type="checkbox" checked disabled><span>Necesarias <small>Seguridad, cuenta, carrito y tu elección de privacidad. Siempre activas.</small></span></label><label><input type="checkbox" name="analytics"><span>Analítica <small>Google Analytics: visitas, uso de la tienda y medición de compras.</small></span></label><label><input type="checkbox" name="marketing"><span>Publicidad <small>Meta: rendimiento publicitario y personalización.</small></span></label></div><div class="np-actions"><button type="button" data-choice="all">Aceptar todas</button><button type="button" data-choice="necessary">Solo necesarias</button><button type="button" data-choice="configure">Configurar</button><button type="button" data-choice="save" hidden>Guardar elección</button><button type="button" data-choice="close" hidden>Cerrar</button></div><p id="casa-privacy-status" role="status" aria-live="polite"></p>';
+ const css=document.createElement('link');css.rel='stylesheet';css.href='https://tucasaesnatural.com/privacy-consent.css?v=compact16';if(!document.querySelector('link[href*=\"privacy-consent.css?v=compact16\"]'))document.head.append(css);
+ box=document.createElement('section');box.id='casa-privacy';box.setAttribute('aria-label','Preferencias de cookies');box.className='np-compact';box.hidden=true;
+ box.innerHTML='<p id="np-title">Con tu permiso, Google mide visitas y compras, y Meta mide y personaliza anuncios con cookies. <a href="https://tucasaesnatural.com/cookies.html">Más info</a></p><div id="np-settings" hidden><label><input type="checkbox" checked disabled><span>Necesarias <small>Seguridad, cuenta, carrito y tu elección de privacidad. Siempre activas.</small></span></label><label><input type="checkbox" name="analytics"><span>Analítica <small>Google Analytics: visitas, uso de la tienda y medición de compras.</small></span></label><label><input type="checkbox" name="marketing"><span>Publicidad <small>Meta: rendimiento publicitario y personalización.</small></span></label></div><div class="np-actions"><button type="button" data-choice="all">Aceptar todas</button><button type="button" data-choice="necessary">Solo necesarias</button><button type="button" data-choice="configure" aria-controls="np-settings">Personalizar</button><button type="button" data-choice="save" hidden>Guardar elección</button><button type="button" data-choice="close" hidden>Cerrar</button></div><p id="casa-privacy-status" role="status" aria-live="polite"></p>';
  opener=document.createElement('button');opener.id='casa-privacy-open';opener.type='button';opener.textContent='Preferencias de cookies';opener.setAttribute('aria-controls',box.id);
  opener.onclick=()=>{box.hidden=false;configure();box.querySelector('[name="analytics"]').focus();};
- function configure(){box.querySelector('#np-settings').hidden=false;box.querySelector('[data-choice="configure"]').hidden=true;box.querySelector('[data-choice="save"]').hidden=false;box.querySelector('[data-choice="close"]').hidden=false;}
- box.addEventListener('click',e=>{const choice=e.target.closest('[data-choice]')?.dataset.choice;if(choice==='all')choose(true,true);if(choice==='necessary')choose(false,false);if(choice==='configure')configure();if(choice==='save')choose(box.querySelector('[name="analytics"]').checked,box.querySelector('[name="marketing"]').checked);if(choice==='close'){box.hidden=true;opener.focus({preventScroll:true});}});
+ function configure(){
+  box.querySelector('[name="analytics"]').checked=state.analytics;
+  box.querySelector('[name="marketing"]').checked=state.marketing;
+  box.classList.add('np-expanded');
+  box.querySelector('#np-settings').hidden=false;box.querySelector('[data-choice="configure"]').hidden=true;box.querySelector('[data-choice="save"]').hidden=false;box.querySelector('[data-choice="close"]').hidden=false;}
+ box.addEventListener('click',e=>{const choice=e.target.closest('[data-choice]')?.dataset.choice;if(choice==='all')choose(true,true);if(choice==='necessary')choose(false,false);if(choice==='configure'){configure();box.querySelector('[name="analytics"]').focus();}if(choice==='save')choose(box.querySelector('[name="analytics"]').checked,box.querySelector('[name="marketing"]').checked);if(choice==='close'){box.hidden=true;opener.focus({preventScroll:true});}});
  box.addEventListener('keydown',e=>{if(e.key==='Escape'){box.hidden=true;opener.focus({preventScroll:true});}});
  document.body.append(box);
  // Keep preferences accessible without a floating control over WhatsApp or the cart.
