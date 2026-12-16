@@ -1,7 +1,7 @@
 /* Casa Natural privacy v1. Necessary shopping functions never depend on measurement consent. */
 (()=>{'use strict';
 if(window.CasaPrivacy)return;
-const script=document.currentScript, measure=script?.dataset.measure!=='0', ga='G-0KWGE3QME7', ads='', pixel='1551619602829857';
+const script=document.currentScript, measure=new URLSearchParams(location.search).get('prueba_embudo')!=='1'&&script?.dataset.measure!=='0', ga='G-0KWGE3QME7', ads='', pixel='1551619602829857';
 const endpoint='https://panel.tucasaesnatural.com/api/privacy-consent.php', signal='casa_privacy_changed_v1';
 let state={chosen:false,analytics:false,marketing:false}, ready=false, pending=false, box, status, opener;
 let googleLoaded=false, gaConfigured=false, adsConfigured=false, metaLoaded=false;
@@ -94,3 +94,57 @@ window.addEventListener('pageshow',e=>{if(e.persisted){update({});sync();}});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
 sync();
 })();
+
+
+/* Contadores diarios propios. Sin identificador, persistencia ni datos del formulario. */
+;(()=>{try{
+ const cn=true, q=new URLSearchParams(location.search), path=location.pathname;
+ if(q.get('prueba_embudo')==='1'){
+   fetch(cn?'https://panel.tucasaesnatural.com/api/embudo-agregado.php':'/api/embudo-agregado.php',{method:'POST',body:'check',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error'}).then(r=>{document.documentElement.dataset.embudoPrueba=r.status===204?'ok':'error'}).catch(()=>{document.documentElement.dataset.embudoPrueba='error'});return;
+ }
+ if(window.shopCount16 || document.currentScript?.dataset.measure==='0' ||
+    !(cn?['tucasaesnatural.com','www.tucasaesnatural.com']:['www.tiendanocta.online','tiendanocta.online']).includes(location.hostname) ||
+    window.nfQuiet || /(?:^|\/)(?:admin|api|staging|qa-|pedido\.php|mi-cuenta|pago-|gracias|prueba)/i.test(path) ||
+    ['order','payment_id','collection_id','preview','test','qa','nocta_qa','casa_qa','meta_debug','analytics_debug'].some(k=>q.has(k)&&q.get(k)!=='0') ||
+    /(?:test|prueba|_qa)/i.test(q.get('utm_campaign')||'') || /bot\b|crawler|spider|facebookexternalhit|headlesschrome|lighthouse/i.test(navigator.userAgent))return;
+ const once=new Set(),url=cn?'https://panel.tucasaesnatural.com/api/embudo-agregado.php':'/api/embudo-agregado.php';
+ const count=stage=>{try{
+   if(!['page','entry','ad','view','cart','checkout','data','shipping','payment'].includes(stage)||once.has(stage))return;
+   if(stage!=='cart')once.add(stage);
+   fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',mode:'cors',cache:'no-store',redirect:'error',keepalive:true,body:stage}).catch(()=>{});
+ }catch{}};
+ window.shopCount16=count;
+ function init(){try{
+   let same=false;
+   try{same=!!document.referrer&&new URL(document.referrer).hostname.replace(/^www\./,'')===location.hostname.replace(/^www\./,'');}catch{}
+   const campaign=(q.get('utm_campaign')||'').toLowerCase(),src=(q.get('utm_source')||'').toLowerCase(),medium=(q.get('utm_medium')||'').toLowerCase();
+   const ad=/^(nocta_ventas(_v2)?|nocta_club_ventas_web)$/.test(campaign) ||
+     (/^(meta|ig|fb|facebook|instagram|facebook_ads|meta_ads)$/.test(src)&&/^(paid|paid[s_ -]?social|ads?|cpc|ppc|cpm|pauta|paid_media|social_paid)$/.test(medium));
+   const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;
+   const entry=!same&&nav!=='reload'&&nav!=='back_forward';
+   count(entry?(ad?'ad':'entry'):'page');
+   if(cn?/^\/productos\/[^/]+\/(?:index\.html)?$/.test(path):/^\/producto-[^/]+(?:\.html)?$/.test(path))count('view');
+   const check=()=>{try{
+     if(cn){
+       const page=document.getElementById('checkout-page'), review=page?.querySelector('.checkout-review');
+       if(!page||page.hidden||!review||review.hidden||page.querySelector('#checkout-fields')?.hidden)return;
+       count('checkout');
+       const field=id=>document.getElementById('customer-'+id);
+       if(field('name')?.value.trim().length>=2&&/^\d{8,15}$/.test(field('phone')?.value.replace(/\D/g,'')||'')&&field('email')?.validity.valid&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field('email')?.value.trim()||''))count('data');
+       if(document.getElementById('delivery-locality')?.value&&/^(?:Envío gratis|Gratis|\$|ARS)/i.test(document.getElementById('shipping-total')?.textContent?.trim()||''))count('shipping');
+     }else{
+       const form=document.querySelector('select[name=payment_method]')?.form;
+       if(!form||!Array.from(form.querySelectorAll('input[name^="cantidad["]')).some(i=>Number(i.value)>0&&Number(i.value)<=Number(i.max||999)))return;
+       count('checkout');
+       if(['nombre','email','telefono'].every(k=>form.elements[k]?.value.trim()&&form.elements[k].validity.valid))count('data');
+     }
+   }catch{}};
+   const later=()=>queueMicrotask(check);
+   for(const ev of ['cn:cart-updated','input','change','submit'])document.addEventListener(ev,later,true);
+   window.addEventListener('pageshow',later);window.addEventListener('popstate',later);
+   if(cn){const page=document.getElementById('checkout-page');if(page)new MutationObserver(later).observe(page,{attributes:true,subtree:true,attributeFilter:['hidden'],childList:true});}
+   check();
+ }catch{}}
+ if(document.prerendering)document.addEventListener('prerenderingchange',init,{once:true});
+ else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+}catch{}})();

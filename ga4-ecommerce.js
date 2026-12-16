@@ -5,6 +5,8 @@ window.CNAnalytics = (() => {
   const viewed = new Set();
   const positive = value => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0;
   const emit = (name, params) => {
+    if (name==='add_to_cart') window.shopCount16?.('cart');
+    if (name==='add_payment_info') for(const stage of ['checkout','data','shipping','payment'])window.shopCount16?.(stage);
     if (!window.CasaPrivacy?.allowed('analytics') || typeof window.gtag !== 'function') return false;
     try { window.gtag('event', name, params); return true; } catch (_) { return false; }
   };
