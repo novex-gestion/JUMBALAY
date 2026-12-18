@@ -40,6 +40,18 @@ function update(next){
   if(!googleLoaded){googleLoaded=true;rawGtag('js',new Date());load('https://www.googletagmanager.com/gtag/js?id='+(state.analytics?ga:ads));}
   // No query strings: account, checkout and private order links must never leak tokens.
   const clean={page_location:location.origin+location.pathname,page_referrer:'',allow_google_signals:state.marketing,allow_ad_personalization_signals:state.marketing};
+  // Only known paid Meta labels on public landing pages. Never forward raw URLs or identifiers.
+  const tags=new URLSearchParams(location.search);
+  const source=(tags.get('utm_source')||'').toLowerCase();
+  const medium=(tags.get('utm_medium')||'').toLowerCase();
+  const campaign=(tags.get('utm_campaign')||'').toLowerCase();
+  if (/^\/(?:index\.html|combos\.html|productos\/[a-z0-9-]+\/(?:index\.html)?)?$/.test(location.pathname) &&
+      /^(meta|ig|fb|facebook|instagram|facebook_ads|meta_ads)$/.test(source) &&
+      /^(paid|paid[s_ -]?social|ads?|cpc|ppc|cpm|pauta|paid_media|social_paid)$/.test(medium)) {
+    clean.campaign_source=source;
+    clean.campaign_medium='paid_social';
+    if (campaign==='cn_cuotas_fiestas') clean.campaign_name=campaign;
+  }
   if(state.analytics&&!gaConfigured){gaConfigured=true;rawGtag('config',ga,clean);}
   if(ads&&state.marketing&&!adsConfigured){adsConfigured=true;rawGtag('config',ads,clean);}
  }
